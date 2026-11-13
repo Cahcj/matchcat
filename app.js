@@ -96,6 +96,7 @@ const state = {
   autoMotorRpm: "312rpm",
   autoRobotPhoto: "",
   autoNotes: "",
+  autoBallType: "",
   teamSearchQuery: "",
   selectedTeam: null,
 };
@@ -157,6 +158,7 @@ const els = {
   autoPhotoImg: document.querySelector("#auto-photo-img"),
   autoPhotoClear: document.querySelector("#auto-photo-clear"),
   autoNotesInput: document.querySelector("#auto-notes-input"),
+  autoBallInput: document.querySelector("#auto-ball-input"),
   autoTeamTest: document.querySelector("#auto-team-test"),
   autoTeamStatus: document.querySelector("#auto-team-status"),
   autoMenu: document.querySelector("#auto-menu"),
@@ -300,6 +302,10 @@ els.autoTeamForm.addEventListener("submit", (event) => {
 els.autoTeamInput.addEventListener("input", syncAutoPromptPhoto);
 els.autoGameInput.addEventListener("change", syncAutoPromptPhoto);
 els.autoNotesInput.addEventListener("input", handleAutoNotesInput);
+els.autoBallInput.addEventListener("change", () => {
+  state.autoBallType = els.autoBallInput.value;
+  handleAutoNotesInput();
+});
 els.autoTeamTest.addEventListener("click", () => {
   els.autoTeamInput.value = "Test Team";
   syncAutoPromptPhoto();
@@ -593,6 +599,7 @@ function startAutoForTypedTeam() {
   }
 
   loadAutoDrawingForTeam(label, gameKey, addedDate, motorRpm, state.autoRobotPhoto, notes);
+  state.autoBallType = els.autoBallInput.value;
   openAutoMenu();
 }
 
@@ -657,6 +664,8 @@ function syncAutoPromptDetails() {
   state.autoRobotPhoto = safeAutoPhotoSrc(savedAuto?.robotPhoto);
   state.autoNotes = savedAuto?.notes || "";
   els.autoNotesInput.value = state.autoNotes;
+  state.autoBallType = savedAuto?.ballType || "";
+  els.autoBallInput.value = state.autoBallType;
   renderAutoPhotoPreview();
 }
 
@@ -1289,7 +1298,7 @@ function mergeCloudAutoRows(rows) {
       addedDate: row.added_date || incomingUpdatedAt.slice(0, 10) || getTodayDateString(),
       motorRpm: row.motor_rpm || "312rpm",
       robotPhoto: safeAutoPhotoSrc(row.robot_photo),
-      notes: row.notes || "",
+      ...decodeCloudScoutingAnswers(row.notes),
       updatedAt: incomingUpdatedAt,
       strokes: Array.isArray(row.strokes) ? row.strokes : [],
     };
@@ -1313,7 +1322,7 @@ function makeCloudAutoRow(teamKey, gameKey, teamRecord, autoRecord) {
     added_date: autoRecord.addedDate || getTodayDateString(),
     motor_rpm: autoRecord.motorRpm || "312rpm",
     robot_photo: safeAutoPhotoSrc(autoRecord.robotPhoto),
-    notes: autoRecord.notes || "",
+    notes: JSON.stringify({ matchcatAnswers: 1, notes: autoRecord.notes || "", ballType: autoRecord.ballType || "" }),
     strokes: Array.isArray(autoRecord.strokes) ? autoRecord.strokes : [],
     updated_at: autoRecord.updatedAt || new Date().toISOString(),
   };
@@ -1321,6 +1330,19 @@ function makeCloudAutoRow(teamKey, gameKey, teamRecord, autoRecord) {
 
 function getCloudAutoId(teamKey, gameKey) {
   return `${teamKey}__${gameKey}`;
+}
+
+function decodeCloudScoutingAnswers(value) {
+  try {
+    const answers = JSON.parse(value);
+    if (answers?.matchcatAnswers === 1) {
+      return {
+        notes: typeof answers.notes === "string" ? answers.notes : "",
+        ballType: typeof answers.ballType === "string" ? answers.ballType : "",
+      };
+    }
+  } catch { /* Older reports store plain notes. */ }
+  return { notes: typeof value === "string" ? value : "", ballType: "" };
 }
 
 function updateAutoCloudStatus(message = "") {
@@ -1505,6 +1527,7 @@ function loadAutoDrawingForTeam(
   state.autoMotorRpm = savedAuto?.motorRpm || motorRpm;
   state.autoRobotPhoto = safeAutoPhotoSrc(robotPhoto) || safeAutoPhotoSrc(savedAuto?.robotPhoto);
   state.autoNotes = notes || savedAuto?.notes || "";
+  state.autoBallType = savedAuto?.ballType || "";
   state.autoRobotStarts = normalizeAutoRobotStarts(savedAuto?.robotStarts);
   state.autoStrokes = normalizeAutoStrokes(savedAuto?.strokes);
   state.autoSelectedPoint = null;
@@ -1547,6 +1570,7 @@ function saveAutoDrawing(options = {}) {
     motorRpm: state.autoMotorRpm || "312rpm",
     robotPhoto: safeAutoPhotoSrc(state.autoRobotPhoto),
     notes: state.autoNotes || "",
+    ballType: state.autoBallType || "",
     robotStarts: normalizeAutoRobotStarts(state.autoRobotStarts),
     updatedAt: new Date().toISOString(),
     strokes: state.autoStrokes,
@@ -1599,6 +1623,7 @@ function openSavedAuto(teamKey, gameKey) {
   state.autoMotorRpm = autoRecord.motorRpm || "312rpm";
   state.autoRobotPhoto = safeAutoPhotoSrc(autoRecord.robotPhoto);
   state.autoNotes = autoRecord.notes || "";
+  state.autoBallType = autoRecord.ballType || "";
   state.autoRobotStarts = normalizeAutoRobotStarts(autoRecord.robotStarts);
   state.autoStrokes = normalizeAutoStrokes(autoRecord.strokes);
   state.autoSelectedPoint = null;
@@ -1633,6 +1658,7 @@ function deleteSavedAuto(teamKey, gameKey) {
     state.autoStrokes = [];
     state.autoRobotPhoto = "";
     state.autoNotes = "";
+    state.autoBallType = "";
     state.autoRobotStarts = getDefaultAutoRobotStarts();
     state.autoCurrentStroke = null;
     state.autoSelectedPoint = null;
@@ -3400,7 +3426,8 @@ function renderTeamDetail() {
             <span>${escapeHtml(autoRecord.gameLabel || getAutoGameLabel(autoRecord.gameKey))}</span>
             <strong>${escapeHtml(autoRecord.addedDate || "No date")}</strong>
             <small>${escapeHtml(autoRecord.label)} ScoutingForm${autoRecord.motorRpm ? ` / ${escapeHtml(autoRecord.motorRpm)}` : ""}</small>
-            ${autoRecord.notes ? `<p class="team-auto-card__notes">${escapeHtml(autoRecord.notes)}</p>` : ""}
+            ${autoRecord.notes ? `<p class="team-auto-card__notes"><strong>How Many Tips In TeleOp Alone:</strong> ${escapeHtml(autoRecord.notes)}</p>` : ""}
+            ${autoRecord.ballType ? `<p class="team-auto-card__notes"><strong>Balls:</strong> ${escapeHtml(autoRecord.ballType)}</p>` : ""}
           </div>
           <div class="team-auto-card__actions">
             <button class="button button--small auto-view-button" type="button" data-team-key="${escapeHtml(autoRecord.teamKey)}" data-game-key="${escapeHtml(autoRecord.gameKey)}">View Form</button>

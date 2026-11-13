@@ -10,7 +10,7 @@
     >
     <meta name="theme-color" content="#0b0b0c">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20261113-compactmatches">
+    <link rel="stylesheet" href="styles.css?v=20261113-scoutanswers">
   </head>
   <body>
     <button class="mobile-menu-button" id="sidebar-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
@@ -132,8 +132,18 @@
           <input id="auto-photo-input" type="file" accept="image/*" capture="environment">
         </label>
         <label>
-          Notes
-          <textarea id="auto-notes-input" rows="4" placeholder="Write scouting notes for this team..."></textarea>
+          How Many Tips In TeleOp Alone
+          <textarea id="auto-notes-input" rows="2" placeholder="Enter tips scored alone in TeleOp"></textarea>
+        </label>
+        <label>
+          What Type of Balls can you shoot
+          <select id="auto-ball-input">
+            <option value="">Choose a ball type</option>
+            <option value="Nectar">Nectar</option>
+            <option value="Pollen">Pollen</option>
+            <option value="Nectar and Pollen">Nectar and Pollen</option>
+            <option value="Neither">Neither</option>
+          </select>
         </label>
         <div class="auto-photo-preview" id="auto-photo-preview" hidden>
           <img id="auto-photo-img" alt="Robot picture preview">
@@ -328,7 +338,7 @@
       </section>
     </main>
 
-    <script src="cloud-config.js?v=20261113-dashboard"></script>
-    <script src="app.js?v=20261113-dashboard"></script>
+    <script src="cloud-config.js?v=20261113-scoutanswers"></script>
+    <script src="app.js?v=20261113-scoutanswers"></script>
   </body>
 </html>
