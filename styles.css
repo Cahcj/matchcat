@@ -2757,6 +2757,24 @@ td { font-variant-numeric: tabular-nums; }
   #matches .mobile-team .stars { font-size: 0.76rem; }
 }
 
+.scouting-report-fields {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #34383b;
+  border-radius: 6px;
+}
+.scouting-report-fields legend { padding: 0 6px; font-size: 0.85rem; font-weight: 600; }
+.auto-toolbar .scouting-report-fields label { display: grid; grid-template-columns: 1fr; align-content: start; }
+.scouting-report-fields textarea { width: 100%; min-height: 60px; resize: vertical; background: #151719; color: var(--ink); border: 1px solid #34383b; border-radius: 6px; padding: 8px; font: inherit; }
+@media (max-width: 560px) {
+  .scouting-report-fields { grid-template-columns: 1fr; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -131,20 +131,6 @@
           Robot picture
           <input id="auto-photo-input" type="file" accept="image/*" capture="environment">
         </label>
-        <label>
-          How Many Tips In TeleOp Alone
-          <textarea id="auto-notes-input" rows="2" placeholder="Enter tips scored alone in TeleOp"></textarea>
-        </label>
-        <label>
-          What Type of Balls can you shoot
-          <select id="auto-ball-input">
-            <option value="">Choose a ball type</option>
-            <option value="Nectar">Nectar</option>
-            <option value="Pollen">Pollen</option>
-            <option value="Nectar and Pollen">Nectar and Pollen</option>
-            <option value="Neither">Neither</option>
-          </select>
-        </label>
         <div class="auto-photo-preview" id="auto-photo-preview" hidden>
           <img id="auto-photo-img" alt="Robot picture preview">
           <button class="button button--dark button--small" id="auto-photo-clear" type="button">Remove Photo</button>
@@ -173,6 +159,23 @@
         </div>
       </div>
       <div class="auto-toolbar" aria-label="ScoutingForm path controls">
+        <fieldset class="scouting-report-fields">
+          <legend>Scouting Report</legend>
+          <label>
+            How Many Tips In TeleOp Alone
+            <textarea id="auto-notes-input" rows="2" placeholder="Enter tips scored alone in TeleOp"></textarea>
+          </label>
+          <label>
+            What Type of Balls can you shoot
+            <select id="auto-ball-input">
+              <option value="">Choose a ball type</option>
+              <option value="Nectar">Nectar</option>
+              <option value="Pollen">Pollen</option>
+              <option value="Nectar and Pollen">Nectar and Pollen</option>
+              <option value="Neither">Neither</option>
+            </select>
+          </label>
+        </fieldset>
         <div class="auto-toolbar__group">
           <button class="tool-button is-active" id="auto-erase" type="button">+ Control Point</button>
           <button class="tool-button" id="auto-shoot" type="button">Shoot</button>

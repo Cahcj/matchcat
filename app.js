@@ -586,7 +586,7 @@ function startAutoForTypedTeam() {
   const gameKey = els.autoGameInput.value || getDefaultAutoGameKey();
   const addedDate = els.autoDateInput.value || getTodayDateString();
   const motorRpm = els.autoRpmInput.value || "312rpm";
-  const notes = els.autoNotesInput.value.trim();
+  const notes = "";
 
   if (!label) {
     els.autoTeamStatus.textContent = "Type a team number or team name first.";
@@ -599,16 +599,12 @@ function startAutoForTypedTeam() {
   }
 
   loadAutoDrawingForTeam(label, gameKey, addedDate, motorRpm, state.autoRobotPhoto, notes);
-  state.autoBallType = els.autoBallInput.value;
   openAutoMenu();
 }
 
 function handleAutoNotesInput() {
   state.autoNotes = els.autoNotesInput.value;
-  const promptTeamKey = getAutoTeamKey(els.autoTeamInput.value);
-  const promptGameKey = els.autoGameInput.value || getDefaultAutoGameKey();
-
-  if (state.autoTeamKey && promptTeamKey === state.autoTeamKey && promptGameKey === state.autoGameKey) {
+  if (state.autoTeamKey) {
     saveAutoDrawing({ silent: true });
     els.autoSaveStatus.textContent = `Notes saved for ${state.autoTeamLabel}.`;
   }
@@ -710,6 +706,8 @@ function renderAutoPhotoPreview() {
 }
 
 function updateAutoHeader() {
+  els.autoNotesInput.value = state.autoNotes;
+  els.autoBallInput.value = state.autoBallType;
   els.autoCurrentTeam.textContent = `Team: ${state.autoTeamLabel} | ${state.autoGameLabel} | ${state.autoAddedDate} | ${state.autoMotorRpm}`;
   renderAutoPhotoPreview();
 }
