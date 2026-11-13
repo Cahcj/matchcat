@@ -2722,6 +2722,41 @@ td { font-variant-numeric: tabular-nums; }
   .upcoming-panel > div:first-child, .panel__header { padding: 16px 0; }
 }
 
+#matches .panel__header { padding: 12px 0; gap: 12px; }
+#matches .section-kicker { display: none; }
+#matches h2 { font-size: 1.05rem; }
+#matches .status { font-size: 0.72rem; }
+#matches th { padding: 9px 12px; }
+#match-body td { padding: 9px 12px; font-size: 0.82rem; }
+#matches .team-rating-list { gap: 5px; }
+#matches .team-rating { gap: 1px 6px; }
+#matches .team-link { font-size: 0.82rem; }
+#matches .team-rating span { font-size: 0.7rem; }
+#matches .pill { min-height: 23px; padding: 0 8px; font-size: 0.7rem; }
+#matches .match-title span { font-size: 0.7rem; }
+@media (max-width: 560px) {
+  #matches .panel__header { gap: 8px; }
+  #matches .panel__actions { gap: 6px; }
+  #matches .panel__actions label { font-size: 0.75rem; }
+  #matches select { height: 36px; }
+  #match-body { gap: 8px; padding: 4px 0; }
+  #match-body tr { border-radius: 6px; box-shadow: none; }
+  #match-body td[data-label="Match"] { padding: 0; }
+  #matches .mobile-match-card { border-radius: 6px; }
+  #matches .mobile-match-card__header { padding: 7px 8px; gap: 6px; }
+  #matches .mobile-match-card__header strong { font-size: 0.88rem; }
+  #matches .mobile-match-card__header span { font-size: 0.68rem; }
+  #matches .mobile-match-card__result { padding: 3px 6px; font-size: 0.65rem; }
+  #matches .mobile-match-board { grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1fr); }
+  #matches .mobile-match-board__head { min-height: 26px; padding: 5px; font-size: 0.7rem; }
+  #matches .mobile-match-board__score { padding: 7px 4px; gap: 4px; }
+  #matches .mobile-team { min-height: 0; padding: 6px; gap: 2px; }
+  #matches .mobile-team__name { font-size: 0.75rem; font-style: normal; line-height: 1.2; }
+  #matches .mobile-team__name span { font-size: 0.78rem; }
+  #matches .mobile-team__meta { font-size: 0.64rem; }
+  #matches .mobile-team .stars { font-size: 0.76rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
