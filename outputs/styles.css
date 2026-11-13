@@ -195,6 +195,10 @@ main {
 }
 
 .auto-team-card {
+  max-height: calc(100dvh - 44px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   width: min(100%, 430px);
   display: grid;
   gap: 18px;
@@ -288,6 +292,24 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.auto-team-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  background: #19191b;
+  padding: 12px 0;
+}
+
+.auto-team-actions .button {
+  flex: 1;
+  min-height: 44px;
+}
+
+#auto-canvas.is-scroll-mode {
+  touch-action: pan-y;
+  cursor: default;
 }
 
 .picks-menu,
@@ -2578,6 +2600,41 @@ tbody tr:hover {
     min-height: 92px;
     color: var(--muted);
     font-weight: 900;
+  }
+}
+
+@media (max-height: 820px), (pointer: coarse) {
+  .auto-menu {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .auto-stage {
+    overflow: visible;
+    min-height: 0;
+  }
+
+  #auto-canvas {
+    width: min(100%, 620px);
+  }
+
+  .auto-menu .tool-button,
+  .auto-menu .button {
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  .auto-team-menu {
+    padding: 12px;
+    min-height: 0;
+  }
+
+  .auto-team-card {
+    max-height: calc(100dvh - 24px);
+    min-height: 0;
   }
 }
 

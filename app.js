@@ -317,6 +317,13 @@ els.autoClear.addEventListener("click", clearAutoCanvas);
 els.autoSave.addEventListener("click", () => saveAutoDrawing());
 els.autoDownload.addEventListener("click", downloadAutoCanvas);
 els.autoCanvas.addEventListener("pointerdown", startAutoPointDrag);
+document.querySelector("#auto-scroll").addEventListener("click", (event) => {
+  endAutoPointDrag();
+  const scrolling = els.autoCanvas.classList.toggle("is-scroll-mode");
+  event.currentTarget.setAttribute("aria-pressed", String(scrolling));
+  event.currentTarget.classList.toggle("is-active", scrolling);
+  event.currentTarget.textContent = scrolling ? "Draw" : "Scroll";
+});
 els.autoCanvas.addEventListener("pointermove", continueAutoPointDrag);
 els.autoCanvas.addEventListener("pointerup", endAutoPointDrag);
 els.autoCanvas.addEventListener("pointercancel", endAutoPointDrag);
@@ -779,6 +786,7 @@ function getLastAutoPointForRobot(robotId) {
 }
 
 function startAutoPointDrag(event) {
+  if (els.autoCanvas.classList.contains("is-scroll-mode")) return;
   event.preventDefault();
   stopAutoPath();
   const point = getAutoCanvasPoint(event);
