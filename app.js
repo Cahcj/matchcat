@@ -97,6 +97,7 @@ const state = {
   autoMotorRpm: "312rpm",
   autoRobotPhoto: "",
   autoNotes: "",
+  autoAutoNotes: "",
   autoBallType: "",
   teamSearchQuery: "",
   selectedTeam: null,
@@ -159,6 +160,7 @@ const els = {
   autoPhotoImg: document.querySelector("#auto-photo-img"),
   autoPhotoClear: document.querySelector("#auto-photo-clear"),
   autoNotesInput: document.querySelector("#auto-notes-input"),
+  autoAutoNotesInput: document.querySelector("#auto-auto-notes-input"),
   autoBallInput: document.querySelector("#auto-ball-input"),
   autoTeamTest: document.querySelector("#auto-team-test"),
   autoTeamStatus: document.querySelector("#auto-team-status"),
@@ -309,6 +311,7 @@ els.autoTeamForm.addEventListener("submit", (event) => {
 els.autoTeamInput.addEventListener("input", syncAutoPromptPhoto);
 els.autoGameInput.addEventListener("change", syncAutoPromptPhoto);
 els.autoNotesInput.addEventListener("input", handleAutoNotesInput);
+els.autoAutoNotesInput.addEventListener("input", handleAutoNotesInput);
 els.autoBallInput.addEventListener("change", () => {
   state.autoBallType = els.autoBallInput.value;
   handleAutoNotesInput();
@@ -611,6 +614,7 @@ function startAutoForTypedTeam() {
 
 function handleAutoNotesInput() {
   state.autoNotes = els.autoNotesInput.value;
+  state.autoAutoNotes = els.autoAutoNotesInput.value;
   if (state.autoTeamKey) {
     saveAutoDrawing({ silent: true });
     els.autoSaveStatus.textContent = `Notes saved for ${state.autoTeamLabel}.`;
@@ -666,6 +670,8 @@ function syncAutoPromptDetails() {
   const savedAuto = getAutoStorage()[promptTeamKey]?.autos?.[promptGameKey];
   state.autoRobotPhoto = safeAutoPhotoSrc(savedAuto?.robotPhoto);
   state.autoNotes = savedAuto?.notes || "";
+  state.autoAutoNotes = savedAuto?.autoNotes || "";
+  els.autoAutoNotesInput.value = state.autoAutoNotes;
   els.autoNotesInput.value = state.autoNotes;
   state.autoBallType = savedAuto?.ballType || "";
   els.autoBallInput.value = state.autoBallType;
@@ -713,6 +719,7 @@ function renderAutoPhotoPreview() {
 }
 
 function updateAutoHeader() {
+  els.autoAutoNotesInput.value = state.autoAutoNotes;
   const routines = getAutoStorage()[state.autoTeamKey]?.autos || {};
   const season = state.autoGameKey.split("~")[0];
   const entries = Object.entries(routines).filter(([key]) => key.split("~")[0] === season);
@@ -1334,7 +1341,7 @@ function makeCloudAutoRow(teamKey, gameKey, teamRecord, autoRecord) {
     added_date: autoRecord.addedDate || getTodayDateString(),
     motor_rpm: autoRecord.motorRpm || "312rpm",
     robot_photo: safeAutoPhotoSrc(autoRecord.robotPhoto),
-    notes: JSON.stringify({ matchcatAnswers: 1, notes: autoRecord.notes || "", ballType: autoRecord.ballType || "", autoName: autoRecord.autoName || "Default auto", robotStarts: autoRecord.robotStarts }),
+    notes: JSON.stringify({ matchcatAnswers: 1, notes: autoRecord.notes || "", autoNotes: autoRecord.autoNotes || "", ballType: autoRecord.ballType || "", autoName: autoRecord.autoName || "Default auto", robotStarts: autoRecord.robotStarts }),
     strokes: Array.isArray(autoRecord.strokes) ? autoRecord.strokes : [],
     updated_at: autoRecord.updatedAt || new Date().toISOString(),
   };
@@ -1350,13 +1357,14 @@ function decodeCloudScoutingAnswers(value) {
     if (answers?.matchcatAnswers === 1) {
       return {
         notes: typeof answers.notes === "string" ? answers.notes : "",
+        autoNotes: typeof answers.autoNotes === "string" ? answers.autoNotes : "",
         ballType: typeof answers.ballType === "string" ? answers.ballType : "",
         autoName: typeof answers.autoName === "string" ? answers.autoName : "Default auto",
         robotStarts: normalizeAutoRobotStarts(answers.robotStarts),
       };
     }
   } catch { /* Older reports store plain notes. */ }
-  return { notes: typeof value === "string" ? value : "", ballType: "" };
+  return { notes: typeof value === "string" ? value : "", autoNotes: "", ballType: "" };
 }
 
 function updateAutoCloudStatus(message = "") {
@@ -1430,6 +1438,7 @@ function normalizeAutoTeamRecord(teamKey, record) {
         ...autoRecord,
         robotPhoto: safeAutoPhotoSrc(autoRecord?.robotPhoto),
         notes: autoRecord?.notes || "",
+        autoNotes: autoRecord?.autoNotes || "",
         robotStarts: normalizeAutoRobotStarts(autoRecord?.robotStarts),
         strokes: normalizeAutoStrokes(autoRecord?.strokes),
       };
@@ -1542,6 +1551,7 @@ function loadAutoDrawingForTeam(
   state.autoMotorRpm = savedAuto?.motorRpm || motorRpm;
   state.autoRobotPhoto = safeAutoPhotoSrc(robotPhoto) || safeAutoPhotoSrc(savedAuto?.robotPhoto);
   state.autoNotes = notes || savedAuto?.notes || "";
+  state.autoAutoNotes = savedAuto?.autoNotes || "";
   state.autoBallType = savedAuto?.ballType || "";
   state.autoRobotStarts = normalizeAutoRobotStarts(savedAuto?.robotStarts);
   state.autoStrokes = normalizeAutoStrokes(savedAuto?.strokes);
@@ -1607,6 +1617,7 @@ function saveAutoDrawing(options = {}) {
     motorRpm: state.autoMotorRpm || "312rpm",
     robotPhoto: safeAutoPhotoSrc(state.autoRobotPhoto),
     notes: state.autoNotes || "",
+    autoNotes: state.autoAutoNotes || "",
     ballType: state.autoBallType || "",
     robotStarts: normalizeAutoRobotStarts(state.autoRobotStarts),
     updatedAt: new Date().toISOString(),
@@ -1661,6 +1672,7 @@ function openSavedAuto(teamKey, gameKey) {
   state.autoMotorRpm = autoRecord.motorRpm || "312rpm";
   state.autoRobotPhoto = safeAutoPhotoSrc(autoRecord.robotPhoto);
   state.autoNotes = autoRecord.notes || "";
+  state.autoAutoNotes = autoRecord.autoNotes || "";
   state.autoBallType = autoRecord.ballType || "";
   state.autoRobotStarts = normalizeAutoRobotStarts(autoRecord.robotStarts);
   state.autoStrokes = normalizeAutoStrokes(autoRecord.strokes);
@@ -1696,6 +1708,7 @@ function deleteSavedAuto(teamKey, gameKey) {
     state.autoStrokes = [];
     state.autoRobotPhoto = "";
     state.autoNotes = "";
+    state.autoAutoNotes = "";
     state.autoBallType = "";
     state.autoRobotStarts = getDefaultAutoRobotStarts();
     state.autoCurrentStroke = null;
@@ -3464,7 +3477,8 @@ function renderTeamDetail() {
             <span>${escapeHtml(autoRecord.autoName || "Default auto")} / ${escapeHtml(autoRecord.gameLabel || getAutoGameLabel(autoRecord.gameKey))}</span>
             <strong>${escapeHtml(autoRecord.addedDate || "No date")}</strong>
             <small>${escapeHtml(autoRecord.label)} ScoutingForm${autoRecord.motorRpm ? ` / ${escapeHtml(autoRecord.motorRpm)}` : ""}</small>
-            ${autoRecord.notes ? `<p class="team-auto-card__notes"><strong>How Many Tips In TeleOp Alone:</strong> ${escapeHtml(autoRecord.notes)}</p>` : ""}
+            <p class="team-auto-card__notes"><strong>How Many Tips in TeleOp:</strong> ${escapeHtml(autoRecord.notes || "Not recorded")}</p>
+            <p class="team-auto-card__notes"><strong>How Many In Auto:</strong> ${escapeHtml(autoRecord.autoNotes || "Not recorded")}</p>
             ${autoRecord.ballType ? `<p class="team-auto-card__notes"><strong>Balls:</strong> ${escapeHtml(autoRecord.ballType)}</p>` : ""}
           </div>
           <div class="team-auto-card__actions">
