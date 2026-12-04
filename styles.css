@@ -2768,6 +2768,10 @@ td { font-variant-numeric: tabular-nums; }
   border: 1px solid #34383b;
   border-radius: 6px;
 }
+#auto-routine { width: min(220px, 100%); min-width: 0; }
+@media (max-width: 560px) {
+  #auto-routine { width: 100%; grid-column: 1 / -1; }
+}
 .scouting-report-fields legend { padding: 0 6px; font-size: 0.85rem; font-weight: 600; }
 .auto-toolbar .scouting-report-fields label { display: grid; grid-template-columns: 1fr; align-content: start; }
 .scouting-report-fields textarea { width: 100%; min-height: 60px; resize: vertical; background: #151719; color: var(--ink); border: 1px solid #34383b; border-radius: 6px; padding: 8px; font: inherit; }

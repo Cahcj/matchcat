@@ -91,6 +91,7 @@ const state = {
   autoTeamKey: "",
   autoTeamLabel: "",
   autoGameKey: "",
+  autoName: "Default auto",
   autoGameLabel: "",
   autoAddedDate: "",
   autoMotorRpm: "312rpm",
@@ -286,6 +287,12 @@ els.autoOpen.addEventListener("click", (event) => {
   openAutoTeamMenu();
 });
 els.autoClose.addEventListener("click", closeAutoMenu);
+document.querySelector("#auto-new").addEventListener("click", createNewAutoRoutine);
+document.querySelector("#auto-routine").addEventListener("change", (event) => {
+  const nextKey = event.target.value;
+  saveAutoDrawing({ silent: true });
+  openSavedAuto(state.autoTeamKey, nextKey);
+});
 els.autoChangeTeam.addEventListener("click", openAutoTeamMenu);
 els.autoBackdrop.addEventListener("click", () => {
   if (!els.autoTeamMenu.hidden) {
@@ -549,7 +556,7 @@ function openAutoTeamMenu() {
   els.autoBackdrop.removeAttribute("hidden");
   els.autoTeamInput.value = state.autoTeamLabel;
   renderAutoGameOptions();
-  els.autoGameInput.value = state.autoGameKey || getDefaultAutoGameKey();
+  els.autoGameInput.value = (state.autoGameKey || getDefaultAutoGameKey()).split("~")[0];
   els.autoDateInput.value = state.autoAddedDate || getTodayDateString();
   els.autoRpmInput.value = state.autoMotorRpm || "312rpm";
   els.autoPhotoInput.value = "";
@@ -706,6 +713,13 @@ function renderAutoPhotoPreview() {
 }
 
 function updateAutoHeader() {
+  const routines = getAutoStorage()[state.autoTeamKey]?.autos || {};
+  const season = state.autoGameKey.split("~")[0];
+  const entries = Object.entries(routines).filter(([key]) => key.split("~")[0] === season);
+  if (!routines[state.autoGameKey]) entries.push([state.autoGameKey, { autoName: state.autoName }]);
+  document.querySelector("#auto-routine").innerHTML = entries.map(([key, record]) =>
+    `<option value="${escapeHtml(key)}"${key === state.autoGameKey ? " selected" : ""}>${escapeHtml(record.autoName || "Default auto")}</option>`
+  ).join("");
   els.autoNotesInput.value = state.autoNotes;
   els.autoBallInput.value = state.autoBallType;
   els.autoCurrentTeam.textContent = `Team: ${state.autoTeamLabel} | ${state.autoGameLabel} | ${state.autoAddedDate} | ${state.autoMotorRpm}`;
@@ -1320,7 +1334,7 @@ function makeCloudAutoRow(teamKey, gameKey, teamRecord, autoRecord) {
     added_date: autoRecord.addedDate || getTodayDateString(),
     motor_rpm: autoRecord.motorRpm || "312rpm",
     robot_photo: safeAutoPhotoSrc(autoRecord.robotPhoto),
-    notes: JSON.stringify({ matchcatAnswers: 1, notes: autoRecord.notes || "", ballType: autoRecord.ballType || "" }),
+    notes: JSON.stringify({ matchcatAnswers: 1, notes: autoRecord.notes || "", ballType: autoRecord.ballType || "", autoName: autoRecord.autoName || "Default auto", robotStarts: autoRecord.robotStarts }),
     strokes: Array.isArray(autoRecord.strokes) ? autoRecord.strokes : [],
     updated_at: autoRecord.updatedAt || new Date().toISOString(),
   };
@@ -1337,6 +1351,8 @@ function decodeCloudScoutingAnswers(value) {
       return {
         notes: typeof answers.notes === "string" ? answers.notes : "",
         ballType: typeof answers.ballType === "string" ? answers.ballType : "",
+        autoName: typeof answers.autoName === "string" ? answers.autoName : "Default auto",
+        robotStarts: normalizeAutoRobotStarts(answers.robotStarts),
       };
     }
   } catch { /* Older reports store plain notes. */ }
@@ -1396,7 +1412,7 @@ function getDefaultAutoGameKey() {
 }
 
 function getAutoGameLabel(gameKey) {
-  return GAME_SEASONS[Number(gameKey)] || gameKey || getSeasonLabel(state.year);
+  return GAME_SEASONS[Number(String(gameKey).split("~")[0])] || gameKey || getSeasonLabel(state.year);
 }
 
 function getTodayDateString() {
@@ -1520,6 +1536,7 @@ function loadAutoDrawingForTeam(
   state.autoTeamKey = key;
   state.autoTeamLabel = teamRecord?.label || label.trim();
   state.autoGameKey = gameKey;
+  state.autoName = savedAuto?.autoName || "Default auto";
   state.autoGameLabel = savedAuto?.gameLabel || getAutoGameLabel(gameKey);
   state.autoAddedDate = savedAuto?.addedDate || addedDate;
   state.autoMotorRpm = savedAuto?.motorRpm || motorRpm;
@@ -1543,6 +1560,27 @@ function loadAutoDrawingForTeam(
     : `New ${state.autoGameLabel} ScoutingForm for ${state.autoTeamLabel}.`;
 }
 
+function createNewAutoRoutine() {
+  if (!state.autoTeamKey) return;
+  const name = window.prompt("Name this auto", "New auto");
+  if (!name?.trim()) return;
+  saveAutoDrawing({ silent: true });
+  stopAutoPath();
+  state.autoGameKey = `${state.autoGameKey.split("~")[0]}~${crypto.randomUUID()}`;
+  state.autoName = name.trim().slice(0, 80);
+  state.autoAddedDate = getTodayDateString();
+  state.autoRobotStarts = getDefaultAutoRobotStarts();
+  state.autoStrokes = createStarterAutoStrokes();
+  state.autoCurrentStroke = null;
+  state.autoSelectedPoint = null;
+  state.autoDraggingPoint = false;
+  state.autoDraggingStartRobot = null;
+  resetAutoRobotDistances();
+  saveAutoDrawing();
+  updateAutoHeader();
+  renderAutoCanvas();
+}
+
 function saveAutoDrawing(options = {}) {
   if (!state.autoTeamKey) {
     if (!options.silent) {
@@ -1563,6 +1601,7 @@ function saveAutoDrawing(options = {}) {
   storage[state.autoTeamKey].updatedAt = new Date().toISOString();
   storage[state.autoTeamKey].autos[gameKey] = {
     gameKey,
+    autoName: state.autoName || "Default auto",
     gameLabel: state.autoGameLabel || getAutoGameLabel(gameKey),
     addedDate: state.autoAddedDate || getTodayDateString(),
     motorRpm: state.autoMotorRpm || "312rpm",
@@ -1616,6 +1655,7 @@ function openSavedAuto(teamKey, gameKey) {
   state.autoTeamKey = teamKey;
   state.autoTeamLabel = teamRecord.label;
   state.autoGameKey = gameKey;
+  state.autoName = autoRecord.autoName || "Default auto";
   state.autoGameLabel = autoRecord.gameLabel || getAutoGameLabel(gameKey);
   state.autoAddedDate = autoRecord.addedDate || getTodayDateString();
   state.autoMotorRpm = autoRecord.motorRpm || "312rpm";
@@ -3421,7 +3461,7 @@ function renderTeamDetail() {
         <article class="team-auto-card">
           ${safeAutoPhotoSrc(autoRecord.robotPhoto) ? `<img class="team-auto-card__photo" src="${safeAutoPhotoSrc(autoRecord.robotPhoto)}" alt="${escapeHtml(autoRecord.label)} robot">` : ""}
           <div>
-            <span>${escapeHtml(autoRecord.gameLabel || getAutoGameLabel(autoRecord.gameKey))}</span>
+            <span>${escapeHtml(autoRecord.autoName || "Default auto")} / ${escapeHtml(autoRecord.gameLabel || getAutoGameLabel(autoRecord.gameKey))}</span>
             <strong>${escapeHtml(autoRecord.addedDate || "No date")}</strong>
             <small>${escapeHtml(autoRecord.label)} ScoutingForm${autoRecord.motorRpm ? ` / ${escapeHtml(autoRecord.motorRpm)}` : ""}</small>
             ${autoRecord.notes ? `<p class="team-auto-card__notes"><strong>How Many Tips In TeleOp Alone:</strong> ${escapeHtml(autoRecord.notes)}</p>` : ""}
